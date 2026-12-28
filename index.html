@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>岩土学术招聘雷达</title>
+<meta name="description" content="每日更新的岩土工程领域学术招聘机会：博士生、博士后、研究员与教职，覆盖隧道与地下空间、土力学、岩石力学、边坡与地质灾害、基础工程与海洋岩土。">
+<style>
+  :root{--bg:#f4f1ea;--card:#fffdf8;--ink:#2e2a24;--muted:#7d7466;--accent:#9a5b2e;--accent-soft:#f3e2cf;--teal:#1f7a6d;--teal-soft:#dcf0eb;--red:#b23a2e;--red-soft:#fbe3df;--line:#e4dacb;--radius:16px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","PingFang HK","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+  header{padding:30px 18px 8px;text-align:center;max-width:920px;margin:0 auto}
+  .badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px}
+  h1{margin:10px 0 4px;font-size:30px;letter-spacing:.02em}
+  .subtitle{margin:0;color:var(--muted);font-size:15px}
+  .meta{margin:12px 0 0;color:var(--muted);font-size:13px}
+  .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 16px;min-width:96px}
+  .stat b{display:block;font-size:20px;color:var(--accent)}
+  .stat span{font-size:12px;color:var(--muted)}
+  main{max-width:920px;margin:0 auto;padding:10px 14px 30px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  .search{flex:1 1 220px;padding:12px 16px;font-size:16px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);outline:none}
+  .search:focus{border-color:var(--accent)}
+  .btn{border:1.5px solid var(--accent);background:var(--accent);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn:active{opacity:.85}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+  .chip .n{color:var(--muted);font-size:12px;margin-left:4px}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip.active .n{color:var(--accent-soft)}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px}
+  @media(min-width:680px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 2px 10px rgba(154,91,46,.06);display:flex;flex-direction:column;gap:8px}
+  .card h2{margin:0;font-size:17px;line-height:1.45}
+  .en{color:var(--muted);font-size:13px;margin:0}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+  .type{background:var(--teal-soft);color:var(--teal);border:none;font-weight:700}
+  .deadline{background:var(--accent-soft);color:var(--accent);border:none;font-weight:700}
+  .urgent{background:var(--red-soft);color:var(--red)}
+  .summary{margin:0;font-size:14px;color:#4a443a;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  details{font-size:14px}
+  details summary{cursor:pointer;color:var(--accent);font-weight:600}
+  details p{margin:6px 0}
+  details .k{color:var(--muted)}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .foot a{color:var(--teal);font-weight:700;text-decoration:none;font-size:14px}
+  .found{color:var(--muted);font-size:12px}
+  .empty{text-align:center;color:var(--muted);padding:40px 0}
+  footer{max-width:920px;margin:0 auto;padding:0 18px 36px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">每日更新 · 岩土工程</span>
+  <h1>岩土学术招聘雷达</h1>
+  <p class="subtitle">隧道与地下空间 · 土力学 · 岩石力学 · 边坡与地质灾害 · 基础工程 · 海洋岩土</p>
+  <p class="meta" id="meta">加载中…</p>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <div class="toolbar">
+    <input class="search" id="q" type="search" placeholder="搜索机构、方向、关键词…">
+    <button class="btn" id="copyDigest" type="button">复制本期日报</button>
+  </div>
+  <div class="chips" id="typeChips"></div>
+  <div class="chips" id="regionChips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>没有符合条件的岗位，换个筛选试试。</p>
+</main>
+<footer>
+  <p>岗位信息由公开招聘页面整理，截止日期与待遇以原文为准；标注「待核实」的条目请点原文确认。已过期岗位自动下架。</p>
+</footer>
+<script>
+const TYPE_ORDER=["博士生","博士后","研究员","研究助理教授","助理教授","副教授/教授","其他"];
+let DATA={updated:"",jobs:[]}, typeFilter="全部", regionFilter="全部";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function daysLeft(j){ if(!j.deadline) return null; const t=new Date(j.deadline+"T23:59:59+08:00"); return Math.ceil((t-Date.now())/864e5); }
+function liveJobs(){ return DATA.jobs.filter(j=>{const d=daysLeft(j); return d===null||d>=0;}); }
+function sorted(jobs){ return [...jobs].sort((a,b)=>{
+  const da=a.deadline||"9999-12-31", db=b.deadline||"9999-12-31";
+  return da<db?-1:da>db?1:(a.institution||"").localeCompare(b.institution||"","zh");
+});}
+function chips(el,values,current,onPick){
+  el.innerHTML=values.map(([v,n])=>`<button class="chip${v===current?" active":""}" data-v="${esc(v)}">${esc(v)}<span class="n">${n}</span></button>`).join("");
+  el.querySelectorAll(".chip").forEach(c=>c.onclick=()=>onPick(c.dataset.v));
+}
+function render(){
+  const jobs=liveJobs();
+  $("meta").textContent=`${DATA.updated} 更新 · 本期共 ${jobs.length} 个在招岗位`;
+  const byType={},byRegion={};
+  jobs.forEach(j=>{byType[j.type]=(byType[j.type]||0)+1; byRegion[j.country]=(byRegion[j.country]||0)+1;});
+  const soon=jobs.filter(j=>{const d=daysLeft(j);return d!==null&&d<=14;}).length;
+  $("stats").innerHTML=[[jobs.length,"在招岗位"],[Object.keys(byRegion).length,"国家/地区"],[soon,"14天内截止"]]
+    .map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  chips($("typeChips"),[["全部",jobs.length],...TYPE_ORDER.filter(t=>byType[t]).map(t=>[t,byType[t]])],typeFilter,v=>{typeFilter=v;render();});
+  chips($("regionChips"),[["全部",jobs.length],...Object.entries(byRegion).sort((a,b)=>b[1]-a[1])],regionFilter,v=>{regionFilter=v;render();});
+  const q=$("q").value.trim().toLowerCase();
+  const list=sorted(jobs.filter(j=>
+    (typeFilter==="全部"||j.type===typeFilter)&&
+    (regionFilter==="全部"||j.country===regionFilter)&&
+    (!q||JSON.stringify(j).toLowerCase().includes(q))));
+  $("empty").hidden=list.length>0;
+  $("grid").innerHTML=list.map(j=>{
+    const d=daysLeft(j);
+    const dl=j.deadline?`截止 ${j.deadline}${d!==null?` · 还剩${d}天`:""}`:(j.deadline_text||"招满为止 / 滚动录取");
+    return `<article class="card">
+      <div class="tags"><span class="tag type">${esc(j.type)}</span>
+      <span class="tag deadline${d!==null&&d<=14?" urgent":""}">${esc(dl)}</span>
+      ${j.unverified?'<span class="tag urgent">待核实</span>':""}</div>
+      <h2>${esc(j.title_zh)}</h2>
+      ${j.title_en?`<p class="en">${esc(j.title_en)}</p>`:""}
+      <div class="tags"><span class="tag">${esc(j.institution)}</span><span class="tag">${esc(j.country)}</span><span class="tag">${esc(j.field)}</span></div>
+      <p class="summary">${esc(j.summary)}</p>
+      <details><summary>申请要求与待遇</summary>
+        ${j.dept?`<p><span class="k">院系/实验室：</span>${esc(j.dept)}</p>`:""}
+        ${j.requirements?`<p><span class="k">申请要求：</span>${esc(j.requirements)}</p>`:""}
+        ${j.contract?`<p><span class="k">合同/待遇：</span>${esc(j.contract)}</p>`:""}
+      </details>
+      <div class="foot"><a href="${esc(j.url)}" target="_blank" rel="noopener">原文链接 →</a><span class="found">${esc(j.found_date||"")} 收录</span></div>
+    </article>`;
+  }).join("");
+}
+function digest(){
+  const jobs=sorted(liveJobs());
+  const lines=[`每日岩土学术岗位信息`,`${DATA.updated}更新 · 本期共 ${jobs.length} 个岗位`,"","本期岗位"];
+  jobs.forEach((j,i)=>lines.push(`${i+1}. ${j.type}－${j.institution}－${j.field}`));
+  lines.push("");
+  jobs.forEach((j,i)=>{
+    lines.push(`${i+1}. ${j.type}：${j.title_zh}`);
+    if(j.title_en)lines.push(j.title_en);
+    lines.push(`机构：${j.institution}`);lines.push(`国家/地区：${j.country}`);lines.push(`学科：${j.field}`);
+    if(j.dept)lines.push(`院系/实验室：${j.dept}`);
+    lines.push(`岗位简介：${j.summary}`);
+    if(j.requirements)lines.push(`申请要求：${j.requirements}`);
+    if(j.contract)lines.push(`合同/待遇：${j.contract}`);
+    lines.push(`截止日期：${j.deadline||j.deadline_text||"招满为止 / 滚动录取"}`);
+    lines.push(`原文链接：${j.url}`);lines.push("");
+  });
+  return lines.join("\n");
+}
+$("q").addEventListener("input",render);
+$("copyDigest").onclick=async()=>{
+  try{await navigator.clipboard.writeText(digest());$("copyDigest").textContent="已复制 ✓";}
+  catch(e){$("copyDigest").textContent="复制失败";}
+  setTimeout(()=>$("copyDigest").textContent="复制本期日报",1800);
+};
+fetch("jobs.json?v="+Date.now()).then(r=>r.json()).then(d=>{DATA=d;render();})
+  .catch(()=>{$("meta").textContent="数据加载失败，请刷新重试。";});
+</script>
+</body>
+</html>
