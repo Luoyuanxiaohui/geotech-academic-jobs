@@ -24,6 +24,8 @@ if removed:
     p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 print(f"jobs: {len(kept)} live, {removed} expired removed, updated={data.get('updated')}")
 PY
+git config user.name >/dev/null 2>&1 || git config user.name "Luoyuanxiaohui"
+git config user.email >/dev/null 2>&1 || git config user.email "Luoyuanxiaohui@users.noreply.github.com"
 git add -A
 if git diff --cached --quiet; then
   echo "no changes to publish"
