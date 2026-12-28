@@ -80,6 +80,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function daysLeft(j){ if(!j.deadline) return null; const t=new Date(j.deadline+"T23:59:59+08:00"); return Math.ceil((t-Date.now())/864e5); }
 function liveJobs(){ return DATA.jobs.filter(j=>{const d=daysLeft(j); return d===null||d>=0;}); }
+function regionsOf(j){ return String(j.country||"").split("/").map(x=>x.replace(/（[^）]*）/g,"").trim()).filter(Boolean); }
 function sorted(jobs){ return [...jobs].sort((a,b)=>{
   const da=a.deadline||"9999-12-31", db=b.deadline||"9999-12-31";
   return da<db?-1:da>db?1:(a.institution||"").localeCompare(b.institution||"","zh");
@@ -92,16 +93,17 @@ function render(){
   const jobs=liveJobs();
   $("meta").textContent=`${DATA.updated} 更新 · 本期共 ${jobs.length} 个在招岗位`;
   const byType={},byRegion={};
-  jobs.forEach(j=>{byType[j.type]=(byType[j.type]||0)+1; byRegion[j.country]=(byRegion[j.country]||0)+1;});
+  jobs.forEach(j=>{byType[j.type]=(byType[j.type]||0)+1; regionsOf(j).forEach(r=>byRegion[r]=(byRegion[r]||0)+1);});
   const soon=jobs.filter(j=>{const d=daysLeft(j);return d!==null&&d<=14;}).length;
   $("stats").innerHTML=[[jobs.length,"在招岗位"],[Object.keys(byRegion).length,"国家/地区"],[soon,"14天内截止"]]
     .map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
-  chips($("typeChips"),[["全部",jobs.length],...TYPE_ORDER.filter(t=>byType[t]).map(t=>[t,byType[t]])],typeFilter,v=>{typeFilter=v;render();});
+  const typeList=[...TYPE_ORDER.filter(t=>byType[t]),...Object.keys(byType).filter(t=>!TYPE_ORDER.includes(t))];
+  chips($("typeChips"),[["全部",jobs.length],...typeList.map(t=>[t,byType[t]])],typeFilter,v=>{typeFilter=v;render();});
   chips($("regionChips"),[["全部",jobs.length],...Object.entries(byRegion).sort((a,b)=>b[1]-a[1])],regionFilter,v=>{regionFilter=v;render();});
   const q=$("q").value.trim().toLowerCase();
   const list=sorted(jobs.filter(j=>
     (typeFilter==="全部"||j.type===typeFilter)&&
-    (regionFilter==="全部"||j.country===regionFilter)&&
+    (regionFilter==="全部"||regionsOf(j).includes(regionFilter))&&
     (!q||JSON.stringify(j).toLowerCase().includes(q))));
   $("empty").hidden=list.length>0;
   $("grid").innerHTML=list.map(j=>{
