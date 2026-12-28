@@ -92,19 +92,20 @@ function chips(el,values,current,onPick){
 function render(){
   const jobs=liveJobs();
   $("meta").textContent=`${DATA.updated} 更新 · 本期共 ${jobs.length} 个在招岗位`;
+  const q=$("q").value.trim().toLowerCase();
+  const matchQ=j=>!q||JSON.stringify(j).toLowerCase().includes(q);
+  const matchType=j=>typeFilter==="全部"||j.type===typeFilter;
+  const matchRegion=j=>regionFilter==="全部"||regionsOf(j).includes(regionFilter);
   const byType={},byRegion={};
-  jobs.forEach(j=>{byType[j.type]=(byType[j.type]||0)+1; regionsOf(j).forEach(r=>byRegion[r]=(byRegion[r]||0)+1);});
+  jobs.filter(j=>matchRegion(j)&&matchQ(j)).forEach(j=>byType[j.type]=(byType[j.type]||0)+1);
+  jobs.filter(j=>matchType(j)&&matchQ(j)).forEach(j=>regionsOf(j).forEach(r=>byRegion[r]=(byRegion[r]||0)+1));
   const soon=jobs.filter(j=>{const d=daysLeft(j);return d!==null&&d<=14;}).length;
-  $("stats").innerHTML=[[jobs.length,"在招岗位"],[Object.keys(byRegion).length,"国家/地区"],[soon,"14天内截止"]]
+  $("stats").innerHTML=[[jobs.length,"在招岗位"],[new Set(jobs.flatMap(regionsOf)).size,"国家/地区"],[soon,"14天内截止"]]
     .map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
   const typeList=[...TYPE_ORDER.filter(t=>byType[t]),...Object.keys(byType).filter(t=>!TYPE_ORDER.includes(t))];
-  chips($("typeChips"),[["全部",jobs.length],...typeList.map(t=>[t,byType[t]])],typeFilter,v=>{typeFilter=v;render();});
-  chips($("regionChips"),[["全部",jobs.length],...Object.entries(byRegion).sort((a,b)=>b[1]-a[1])],regionFilter,v=>{regionFilter=v;render();});
-  const q=$("q").value.trim().toLowerCase();
-  const list=sorted(jobs.filter(j=>
-    (typeFilter==="全部"||j.type===typeFilter)&&
-    (regionFilter==="全部"||regionsOf(j).includes(regionFilter))&&
-    (!q||JSON.stringify(j).toLowerCase().includes(q))));
+  chips($("typeChips"),[["全部",Object.values(byType).reduce((a,b)=>a+b,0)],...typeList.map(t=>[t,byType[t]])],typeFilter,v=>{typeFilter=v;render();});
+  chips($("regionChips"),[["全部",jobs.filter(j=>matchType(j)&&matchQ(j)).length],...Object.entries(byRegion).sort((a,b)=>b[1]-a[1])],regionFilter,v=>{regionFilter=v;render();});
+  const list=sorted(jobs.filter(j=>matchType(j)&&matchRegion(j)&&matchQ(j)));
   $("empty").hidden=list.length>0;
   $("grid").innerHTML=list.map(j=>{
     const d=daysLeft(j);
